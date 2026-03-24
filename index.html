@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaGuard | Advanced Water Monitoring & Prediction</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- V8 UI/UX Polish: Top Level Native Scroll Progress Bar -->
+    <div id="scrollProgress"></div>
+
+    <!-- Usability A11y Toolbar -->
+    <div class="a11y-toolbar" role="group" aria-label="Accessibility Enhancements">
+        <button onclick="adjustTextSize(1)" aria-label="Increase Text Size" title="Increase text size">A+</button>
+        <button onclick="adjustTextSize(0)" aria-label="Reset Text Size" title="Reset text size">A</button>
+        <button onclick="adjustTextSize(-1)" aria-label="Decrease Text Size" title="Decrease text size">A-</button>
+    </div>
+
+    <!-- Usability Back To Top -->
+    <button id="bttBtn" class="btt-btn" aria-label="Scroll back to top" onclick="window.scrollTo(0,0)">⬆</button>
+
+    <!-- Navbar -->
+    <header class="navbar" role="banner">
+        <div class="logo">
+            <span class="logo-icon" aria-hidden="true">💧</span> <strong>Aqua</strong>Guard
+        </div>
+        <nav role="navigation">
+            <ul class="nav-links">
+                <li><a href="#home" class="active" data-i18n="navHome">Home</a></li>
+                <li><a href="#monitoring" data-i18n="navMonitoring">Monitoring</a></li>
+                <li><a href="#predictor" data-i18n="navPredictor">AI Predictor</a></li>
+                <li><a href="#scarcity" data-i18n="navScarcity">National Data</a></li>
+                <li><a href="#quality" data-i18n="navReports">Lab Reports</a></li>
+                <li><a href="#purification" data-i18n="navPurification">Purification</a></li>
+                <li><a href="#campaign" data-i18n="navJoin">Join Campaign</a></li>
+                <li><a href="dashboard.html" style="color: var(--primary-color); font-weight: 700;">🖥️ Smart Dashboard</a></li>
+            </ul>
+        </nav>
+        <div class="nav-controls">
+            <select id="langSwitch" class="lang-select" aria-label="Change Language">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+            <button id="themeToggle" class="theme-btn" aria-label="Toggle Dark Mode">🌙</button>
+        </div>
+    </header>
+
+    <main role="main">
+        <!-- Hero Section with Animation Wave Layer -->
+        <section id="home" class="hero-section">
+            <div class="hero-content reveal">
+                <p class="hindi-tagline">"जल ही जीवन है — पानी बचाओ, जीवन बचाओ"</p>
+                <h1 data-i18n="heroTitle">Predict. Protect. Preserve.</h1>
+                <p data-i18n="heroSub" class="hero-subtext">Real-time groundwater monitoring &amp; AI-driven disaster forecasting — powered by CGWB data across all 36 Indian States.</p>
+                <div class="hero-actions">
+                    <a href="#predictor" class="btn primary" data-i18n="btnInsights">Run Predictions</a>
+                    <a href="#campaign" class="btn secondary" data-i18n="btnJoin">Join Campaign</a>
+                </div>
+            </div>
+            <!-- Parallax SVG Water Wave Effect -->
+            <div class="wave-container" aria-hidden="true">
+                <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+                    <defs>
+                        <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+                    </defs>
+                    <g class="parallax">
+                        <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(255,255,255,0.7" />
+                        <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.5)" />
+                        <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.3)" />
+                        <use xlink:href="#gentle-wave" x="48" y="7" fill="var(--bg-main)" class="wave-base"/>
+                    </g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Monitoring Section -->
+        <section id="monitoring" class="section reveal">
+            <div class="section-header">
+                <h2 data-i18n="monitorTitle">Groundwater Monitoring Tracker</h2>
+                <p data-i18n="monitorSub">Track <span class="highlight">real-time surface water levels</span> across critical aquifers.</p>
+            </div>
+            
+            <div class="bento-grid">
+                <div class="card glass interactive-card">
+                    <div class="section-icon"><span>📡</span></div>
+                    <h3 data-i18n="statusTitle">Current Status</h3>
+                    <div class="status-indicator warning">
+                        <span class="pulse" aria-hidden="true"></span>
+                        <span class="highlight">Moderate Shortage Expected</span>
+                    </div>
+                    <p class="status-details" data-i18n="statusDetailText">Based on climatic trends, a 15% drop in precipitation is predicted for the next quarter.</p>
+                </div>
+                <div class="card glass span-col-2 interactive-card">
+                    <div class="section-icon"><span>📉</span></div>
+                    <h3 data-i18n="graphTitle">Previous Year Groundwater Levels (meters below surface)</h3>
+                    <div class="chart-container">
+                        <canvas id="groundwaterChart" aria-label="Groundwater levels chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Disaster Predictor Section -->
+        <section id="predictor" class="section alt-bg reveal">
+            <div class="section-header">
+                <!-- V8 Agent Avatar -->
+                <div class="agent-avatar-wrapper" style="display: flex; justify-content: center; margin-bottom: 1rem;">
+                    <div class="agent-avatar">
+                        <span style="font-size: 2.8rem; position: relative; z-index: 2;">🔮</span>
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring" style="animation-delay: 1s;"></div>
+                    </div>
+                </div>
+                <h2 data-i18n="predictorTitle">Water Disaster Predictor</h2>
+                <p data-i18n="predictorSub">Select your city to extract <span class="highlight">CGWB water quality data</span> and run AI-driven disaster risk models for floods, droughts, and cyclonic events.</p>
+            </div>
+            
+            <div class="bento-grid">
+                <div class="card glass interactive-card" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="section-icon"><span>🏠</span></div>
+                    <h3>Select Your City</h3>
+                    <input type="text" id="disasterCity" list="cityList" class="pred-select" placeholder="Type your city name..." aria-label="Enter your city for prediction" style="margin-bottom: 0;">
+                    <datalist id="cityList">
+                        <option value="Mumbai"><option value="Delhi"><option value="Bangalore"><option value="Hyderabad">
+                        <option value="Chennai"><option value="Kolkata"><option value="Ahmedabad"><option value="Pune">
+                        <option value="Jaipur"><option value="Lucknow"><option value="Kanpur"><option value="Nagpur">
+                        <option value="Indore"><option value="Bhopal"><option value="Patna"><option value="Vadodara">
+                        <option value="Ludhiana"><option value="Agra"><option value="Varanasi"><option value="Jodhpur">
+                        <option value="Surat"><option value="Coimbatore"><option value="Madurai"><option value="Visakhapatnam">
+                        <option value="Visakhapatnam"><option value="Srinagar"><option value="Jammu"><option value="Leh">
+                        <option value="Guwahati"><option value="Shillong"><option value="Dehradun"><option value="Chandigarh">
+                        <option value="Thiruvananthapuram"><option value="Kochi"><option value="Raipur"><option value="Ranchi">
+                    </datalist>
+                    <button class="btn primary full-btn" onclick="runDisasterPrediction()" data-i18n="btnAnalyze">🔍 Analyze City Profile</button>
+                </div>
+                
+                <div class="card glass span-col-2 interactive-card" id="predictorResultBoard">
+                    <div class="waiting-state">
+                        <h3 data-i18n="awaitingAnalysis">Awaiting Regional Analysis...</h3>
+                        <p data-i18n="awaitingSub">Select a region and click "Analyze Risk Profile" to generate a comprehensive data extrapolation.</p>
+                    </div>
+                    <div id="activePrediction" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
+                            <h3><span id="predRegionName" class="highlight">Region Name</span></h3>
+                            <span class="tag" id="predOverallRisk">Overall Risk</span>
+                        </div>
+                        <div class="threat-grid">
+                            <div class="threat-box">
+                                <h4>Flood Risk</h4>
+                                <div class="progress-bg" aria-hidden="true"><div class="progress-fill" id="predFlood" style="width: 0%; background: #3b82f6;"></div></div>
+                                <span class="threat-metric" id="predFloodTxt">0%</span>
+                            </div>
+                            <div class="threat-box">
+                                <h4>Drought Probability</h4>
+                                <div class="progress-bg" aria-hidden="true"><div class="progress-fill" id="predDrought" style="width: 0%; background: #f59e0b;"></div></div>
+                                <span class="threat-metric" id="predDroughtTxt">0%</span>
+                            </div>
+                            <div class="threat-box">
+                                <h4>Cyclone / Flash Event</h4>
+                                <div class="progress-bg" aria-hidden="true"><div class="progress-fill" id="predCyclone" style="width: 0%; background: #ef4444;"></div></div>
+                                <span class="threat-metric" id="predCycloneTxt">0%</span>
+                            </div>
+                        </div>
+                        <p id="predInsights" class="pred-insights-txt" style="margin-top: 1.5rem; font-weight: 500; font-size: 0.95rem;"></p>
+                        
+                        <!-- Emergency Alert Action (V7) -->
+                        <button id="btnEmergency" style="display:none; margin-top:1.5rem; background: var(--danger); box-shadow: 0 4px 15px rgba(220,38,38,0.3);" class="btn primary full-btn" onclick="triggerDisasterAlert()">🚨 Issue Emergency Relief Broadcast</button>
+                        <p id="alertSuccessMsg" style="display:none; color: var(--danger); font-weight:700; margin-top:0.8rem; text-align:center;"></p>
+                        
+                        <!-- CGWB Water Quality Readout Grid (V9) -->
+                        <div class="cgwb-readout-grid" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.5rem;">
+                            <div class="readout-card">
+                                <span class="readout-label">Hardness</span>
+                                <span class="readout-value" id="cgwbCityHardness">--</span>
+                            </div>
+                            <div class="readout-card">
+                                <span class="readout-label">TDS</span>
+                                <span class="readout-value" id="cgwbCityTDS">--</span>
+                            </div>
+                            <div class="readout-card">
+                                <span class="readout-label">pH Level</span>
+                                <span class="readout-value" id="cgwbCityPH">--</span>
+                            </div>
+                            <div class="readout-card">
+                                <span class="readout-label">Fluoride</span>
+                                <span class="readout-value" id="cgwbCityFluoride">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comprehensive National Database -->
+        <section id="scarcity" class="section reveal">
+            <div class="section-header">
+                <h2 data-i18n="scarcityTitle">National Water Database</h2>
+                <p data-i18n="scarcitySub">Empirical scarcity data actively fetched from our Server-Side endpoints for <span class="highlight">All 36 Indian States and UTs</span>. Auto-updated every 24 Hrs.</p>
+            </div>
+            
+            <div class="card glass large-card interactive-card" style="padding: 2rem !important;">
+                <!-- Google GeoCharts Interactive SVG Container (V7) -->
+                <div id="indiaGeoChart" style="width: 100%; height: 650px; margin-bottom: 2rem; border-radius: 12px; overflow: hidden; background: var(--glass-bg);" aria-label="Interactive Map of India"></div>
+                
+                <!-- Contextual Info Cards (V10) -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2.5rem;">
+                    <div class="stat-card">
+                        <div class="section-icon" style="margin: 0 auto 0.5rem;"><span>🇲</span></div>
+                        <span class="stat-value">36</span>
+                        <span class="stat-label">States & UTs Tracked</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="section-icon" style="margin: 0 auto 0.5rem;"><span>💧</span></div>
+                        <span class="stat-value">1,544</span>
+                        <span class="stat-label">BCM Annual Rainfall</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="section-icon" style="margin: 0 auto 0.5rem;"><span>⚠️</span></div>
+                        <span class="stat-value">17%</span>
+                        <span class="stat-label">Blocks Over-Exploited</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="section-icon" style="margin: 0 auto 0.5rem;"><span>🏭</span></div>
+                        <span class="stat-value">6,584</span>
+                        <span class="stat-label">CGWB Monitoring Wells</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="section-icon" style="margin: 0 auto 0.5rem;"><span>❄️</span></div>
+                        <span class="stat-value">J&K</span>
+                        <span class="stat-label">Glacial Retreat Alert</span>
+                    </div>
+                </div>
+
+                <!-- Graphical Representation of All States via Chart.js Bar Graph (V8) -->
+                <h4 style="color: var(--text-color); margin-bottom: 1rem; font-size: 1.2rem;">Comparative Severity Distribution (Graphical Model)</h4>
+                <div style="width: 100%; padding: 1rem; background: var(--bg-alt); border-radius: 8px; border: 1px solid var(--glass-border); margin-bottom: 2.5rem; overflow-x: auto;">
+                    <div style="min-width: 800px;">
+                        <canvas id="allStatesBarChart" height="280"></canvas>
+                    </div>
+                </div>
+
+                <div class="states-db-container">
+                    <div class="states-db-header">
+                        <span style="flex: 2;">State / Union Territory</span>
+                        <span style="flex: 1;">Severity Index (0-100)</span>
+                        <span style="flex: 2;">Primary Issue / Trend</span>
+                    </div>
+                    <!-- Dynamically populated by JS from standard Express Backend Routes -->
+                    <div id="allStatesGrid" class="states-scroll-zone" aria-live="polite">
+                        <p style="padding: 2rem; text-align: center; color: var(--text-muted);">Fetching 24HR updated national telemetry from backend API...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lab Reports & Dimensions Table -->
+        <section id="quality" class="section alt-bg reveal">
+            <div class="section-header">
+                <h2 data-i18n="qualityTitle">Suitability Dimensions & Quality</h2>
+                <p data-i18n="qualitySub">Matrix matching the <span class="highlight">Type of Water</span> explicitly with its <span class="highlight">Compatible Purpose</span>, followed by verified regional lab data.</p>
+            </div>
+            
+            <div class="card glass interactive-card" style="margin-bottom: 3rem; overflow-x: auto;">
+                <table class="dimension-table" aria-label="Types of water against purposes suitable matrix">
+                    <thead>
+                        <tr>
+                            <th data-i18n="thSource">Water Source</th>
+                            <th data-i18n="thDrinking">Drinking (Treated)</th>
+                            <th data-i18n="thAgriculture">Agriculture</th>
+                            <th data-i18n="thConstruction">Construction</th>
+                            <th data-i18n="thFlush">Flush / Wash</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Rainwater (Direct)</strong></td><td class="cell-excellent">✅ Excellent (Post-Filter)</td><td class="cell-excellent">✅ Highly Suitable</td><td class="cell-good">✅ Good</td><td class="cell-excellent">✅ Excellent</td></tr>
+                        <tr><td><strong>Groundwater (Hard)</strong></td><td class="cell-warn">⚠️ Needs RO</td><td class="cell-warn">⚠️ Tolerable (Varies)</td><td class="cell-bad">❌ Bad (Salts weaken cement)</td><td class="cell-good">✅ Usable</td></tr>
+                        <tr><td><strong>Greywater (Recycled)</strong></td><td class="cell-bad">❌ Hazardous</td><td class="cell-warn">⚠️ Specific Non-Edible Crops</td><td class="cell-good">✅ Highly Suitable</td><td class="cell-good">✅ Usable</td></tr>
+                        <tr><td><strong>Blackwater (Treated)</strong></td><td class="cell-bad">❌ Strictly No</td><td class="cell-bad">❌ Avoid</td><td class="cell-warn">⚠️ Subject to Testing</td><td class="cell-good">✅ Industrial Cooling Only</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="quality-grid">
+                <div class="card glass lab-report interactive-card">
+                    <div class="report-header"><h4>Central Lab Report #AW-2026</h4><span class="badge certified">Verified Authentic</span></div>
+                    <div class="report-data">
+                        <div class="data-row"><span>Total Hardness (CaCO3)</span><strong>210 mg/L</strong></div>
+                        <div class="data-row"><span>pH Value</span><strong>7.4</strong></div>
+                        <div class="data-row"><span>TDS</span><strong>350 mg/L</strong></div>
+                    </div>
+                </div>
+                <div class="card glass lab-report interactive-card">
+                    <div class="report-header"><h4>Regional Lab Report #GJ-2026</h4><span class="badge certified">Verified Authentic</span></div>
+                    <div class="report-data">
+                        <div class="data-row"><span>Total Hardness (CaCO3)</span><strong>480 mg/L</strong></div>
+                        <div class="data-row"><span>pH Value</span><strong>8.1</strong></div>
+                        <div class="data-row"><span>TDS</span><strong>1200 mg/L</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certified Lab Locator Tool (V7 Addition) -->
+            <div class="card glass interactive-card" style="margin-top: 2rem; text-align: center;">
+                <h3 style="color: var(--primary-color); font-size: 1.6rem;">Find Nearest Government Water Lab</h3>
+                <p>Authorize browser location access below to instantly calculate and frame the absolute closest certified water testing laboratory near your GPS coordinates natively.</p>
+                <button class="btn primary" onclick="locateNearestLab()" style="margin: 1.5rem 0; padding: 1rem 2rem;">📍 Locate Certified Lab Near Me</button>
+                <div id="labMapContainer" style="display: none; height: 450px; width: 100%; border-radius: 12px; overflow: hidden; margin-top: 1rem; border: 1px solid var(--glass-border); box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                    <iframe id="labMapIframe" width="100%" height="100%" frameborder="0" style="border:0;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>
+                </div>
+            </div>
+
+            <!-- CGWB Hardness Extractor (V6 Addition) -->
+            <div class="cgwb-container glass card interactive-card" style="margin-top: 3.5rem;">
+                <h3 style="color: var(--primary-color); font-size: 1.6rem; margin-bottom: 0.5rem;">CGWB Regional Hardness Extractor</h3>
+                <p>Select your region to securely extract <strong>Central Ground Water Board (CGWB)</strong> records mapping local water hardness constraints, absolute safety thresholds, and exact recommended usage purposes.</p>
+                
+                <div style="display: flex; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap;">
+                    <select id="cgwbRegionSelect" class="pred-select" style="margin: 0; flex: 1; min-width: 250px;" aria-label="Select Region for CGWB Extractor">
+                        <option value="Rajasthan">Rajasthan</option>
+                        <option value="Gujarat">Gujarat</option>
+                        <option value="Punjab">Punjab</option>
+                        <option value="Haryana">Haryana</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="Meghalaya">Meghalaya</option>
+                        <option value="Assam">Assam</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Jammu & Kashmir">Jammu & Kashmir</option>
+                        <option value="Ladakh">Ladakh</option>
+                        <option value="Generic">Other Region...</option>
+                    </select>
+                    <button class="btn primary" onclick="extractCgwbData()" style="white-space: nowrap;">Extract CGWB Data</button>
+                    <button class="btn secondary" onclick="document.getElementById('cgwbResult').style.display='none'" style="white-space: nowrap;">Clear View</button>
+                </div>
+
+                <!-- Backend Fetch Render Board -->
+                <div id="cgwbResult" style="display: none; background: var(--bg-alt); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--glass-border); margin-top: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h4 style="font-size: 1.25rem;">Extracted Range: <span id="cgwbHardnessVal" class="highlight">---</span></h4>
+                        <span id="cgwbStatusBadge" class="tag" style="font-size: 1rem; margin: 0;">Status</span>
+                    </div>
+                    <div class="progress-bg" style="height: 12px; margin-bottom: 1.5rem;" aria-hidden="true">
+                        <div id="cgwbSafeBar" class="progress-fill" style="width: 0%; border-radius: 4px; background: var(--primary-color);"></div>
+                    </div>
+                    <p style="font-size: 1.05rem;"><strong>Suitable Purpose Match:</strong> <span id="cgwbPurposeVal" style="color: var(--text-muted);">---</span></p>
+                </div>
+            </div>
+
+            <!-- Hardness Tier UI Guide -->
+            <div class="card glass interactive-card" style="margin-top: 2rem;">
+                <h3 style="color: var(--primary-color); font-size: 1.4rem; margin-bottom: 0.5rem;">Standard CGWB Hardness Purpose Scale</h3>
+                <p style="margin-bottom: 1.5rem;">Cross-reference your extracted data against this global classification table to prevent infrastructure scaling and health risks.</p>
+                
+                <div class="guide-grid">
+                    <div class="guide-box soft-zone">
+                        <h4>0 - 60 mg/L</h4>
+                        <strong>Class: Soft Water</strong>
+                        <p>Perfect for direct drinking, laundry efficiency, and sensitive industrial boilers.</p>
+                    </div>
+                    <div class="guide-box mod-zone">
+                        <h4>61 - 120 mg/L</h4>
+                        <strong>Class: Moderately Hard</strong>
+                        <p>Safe for generic ingestion, absolutely optimal for bathing and standard domestic cleaning.</p>
+                    </div>
+                    <div class="guide-box warn-zone">
+                        <h4>121 - 180 mg/L</h4>
+                        <strong>Class: Hard Limit</strong>
+                        <p>Requires localized point-of-use softening. Usable for agriculture, but scaling will slowly damage pipes.</p>
+                    </div>
+                    <div class="guide-box harm-zone">
+                        <h4>> 180 mg/L</h4>
+                        <strong>Class: Very Hard (Harmful)</strong>
+                        <p>Dangerous for kidneys over time. Strict industrial cooling limitations or heavy Reverse Osmosis required.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Advanced Purification Methods -->
+        <section id="purification" class="section reveal">
+            <div class="section-header">
+                <h2 data-i18n="hwTitle">Advanced Purification & Hard Water Methods</h2>
+                <p data-i18n="hwSub">Deep integration of traditional and <span class="highlight">stand-out technological methods</span> to purify and soften water for diverse demographics.</p>
+            </div>
+            <div class="bento-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                <div class="card glass method-card interactive-card"><div class="method-icon">☀️</div><h3>Solar Disinfection (SODIS)</h3><p>Uses UV radiation from the sun in PET biological bottles to destroy pathogenic microorganisms.</p></div>
+                <div class="card glass method-card interactive-card"><div class="method-icon">🧪</div><h3>Chlorination</h3><p>Adding chlorine tablets specifically neutralizes bacterial threats. Essential for flood-disaster relief.</p></div>
+                <div class="card glass method-card interactive-card"><div class="method-icon">🔥</div><h3>Boiling & Precipitation</h3><p>Removes temporary localized hardness. A rapid and effective way to ensure basic potability.</p></div>
+                <div class="card glass method-card interactive-card"><div class="method-icon">🛡️</div><h3>UV / UF Filtration</h3><p>Mechanically blocks cysts and mutate viral DNA without wasting water like RO units do.</p></div>
+                <div class="card glass method-card interactive-card"><div class="method-icon">🔄</div><h3>Ion-Exchange Softeners</h3><p>Uses specialized resins to replace calcium ions with sodium. The most permanent solution for whole-house hard water treatment.</p></div>
+                <div class="card glass method-card interactive-card"><div class="method-icon">💧</div><h3>Reverse Osmosis (RO)</h3><p>Highly effective membrane forcing dissolved solids out. Best <span class="highlight">only used for drinking</span> as it creates massive wastewater.</p></div>
+            </div>
+
+            <!-- Rainwater Harvesting Mathematics Calculator (V7 Addition) -->
+            <div class="card glass interactive-card" style="margin-top: 3.5rem;">
+                <h3 style="color: var(--primary-color); font-size: 1.6rem; margin-bottom: 0.5rem;">Rainwater Harvesting Algorithm Matrix</h3>
+                <p>Mathematical utility using your exact geographic coordinate rainfall averages against your raw infrastructure volume to calculate your savings.</p>
+                
+                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 2rem;">
+                    <input type="number" id="rwArea" class="pred-select" placeholder="Rooftop Area Coverage (sq. feet)" style="flex:1; margin:0;" min="1" aria-label="Rooftop Area Input">
+                    <select id="rwRegion" class="pred-select" style="flex:1.5; margin:0;" aria-label="Select local rainfall geography">
+                        <option value="800">Dry / Arid Terrain (e.g. Rajasthan) - ~800mm/yr</option>
+                        <option value="1200">Moderate Plains Range (e.g. UP, Delhi) - ~1200mm/yr</option>
+                        <option value="2500">Coastal / Southern Zones (e.g. Kerala, TN) - ~2500mm/yr</option>
+                        <option value="3500">Hilly / Northeast (e.g. Meghalaya) - ~3500mm/yr</option>
+                    </select>
+                    <button class="btn primary" onclick="calculateRainwater()" style="white-space:nowrap; padding: 0 2rem;">Calculate Annual Yield</button>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem; padding: 1.5rem; background: var(--bg-alt); border-radius: 8px;">
+                    <h4 style="font-size: 1.2rem; color: var(--text-muted); font-weight: 600;">Mathematical Potential Water Saved</h4>
+                    <span id="rwResult" class="highlight" style="font-size: 2.2rem; color: var(--primary-color); letter-spacing: -1px; display:inline-block; margin-top:0.5rem;">0 Liters / Year</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Join Us Campaign Interface -->
+        <section id="campaign" class="section alt-bg reveal">
+            <div class="join-container card glass interactive-card" style="grid-template-columns: 1.2fr 1fr;">
+                <div class="join-text">
+                    <h2 data-i18n="joinTitle">Join the <span class="highlight">Campaign</span> Portal</h2>
+                    <p data-i18n="joinSub" style="margin-bottom: 20px;">Youth and rural communities hold the key to sustainable water futures. Register to volunteer and <span class="highlight">opt into specific tasks</span>. Your signup pushes securely generated records directly to our Backend server!</p>
+                    <ul class="task-list">
+                        <li>💧 <strong>Water Quality Testing:</strong> Help collect local samples for our National Database.</li>
+                        <li>🛠️ <strong>Harvesting Advocate:</strong> Teach basic rooftop harvesting structures inside local grids.</li>
+                        <li>📊 <strong>Disaster Relief Operations:</strong> Support networks when the Predictor flags high-risk events.</li>
+                    </ul>
+                </div>
+                <div class="join-form">
+                    <form onsubmit="submitCampaignForm(event)">
+                        <input type="text" id="campName" placeholder="Full Name" required aria-label="Volunteer Name" aria-required="true">
+                        <input type="email" id="campContact" placeholder="Email Address / Phone Number" required aria-label="Email Address" aria-required="true">
+                        
+                        <p class="opt-label" data-i18n="selectTasks"><strong>Tasks you want to opt in for:</strong></p>
+                        
+                        <label class="checkbox-container"> Water Quality Testing Volunteer
+                            <input type="checkbox" name="tasks" value="testing">
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="checkbox-container"> Rainwater Harvesting Advocate
+                            <input type="checkbox" name="tasks" value="advocate">
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="checkbox-container"> Disaster Relief & Evac Coord.
+                            <input type="checkbox" name="tasks" value="relief">
+                            <span class="checkmark"></span>
+                        </label>
+
+                        <button type="submit" id="btnSubmitForm" class="btn primary full-btn" data-i18n="btnSubmit">Sign Up & Track Record</button>
+                        <p id="successMsg" style="display:none; color: var(--success); margin-top: 15px; font-weight: 600; font-size: 1.1rem;">🎉 <span class="highlight">You are now securely tracked within our database.</span> Welcome to the campaign.</p>
+                        <p id="errorMsg" style="display:none; color: var(--danger); margin-top: 15px; font-weight: 600; font-size: 1.1rem;">❌ Backend Offline: Error tracking signup.</p>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <div class="footer-content">
+            <div class="logo"><span class="logo-icon">💧</span> AquaGuard</div>
+            <p>Providing authentic predictive analytics, comprehensive purification intelligence, and national data for a sustainable future.</p>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 AquaGuard Analytics Network. All rights reserved.
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

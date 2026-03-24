@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaGuard | Admin Panel — Data Manager</title>
+    <meta name="description" content="AquaGuard Admin Panel for managing groundwater monitoring data across Indian cities.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== Design Tokens (same as dashboard) ===== */
+        :root {
+            --primary: #0d47a1; --primary-light: #3b82f6; --accent: #22d3ee;
+            --bg: #f0f7ff; --bg-card: rgba(255,255,255,0.85); --text: #1e293b; --text-muted: #64748b;
+            --border: rgba(255,255,255,0.5); --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --gradient: linear-gradient(135deg, #0d47a1, #1976d2, #0891b2);
+            --glow: rgba(59,130,246,0.15);
+        }
+        [data-theme="dark"] {
+            --primary: #60a5fa; --primary-light: #93c5fd; --accent: #22d3ee;
+            --bg: #0f172a; --bg-card: rgba(30,41,59,0.85); --text: #f1f5f9; --text-muted: #94a3b8;
+            --border: rgba(255,255,255,0.1); --gradient: linear-gradient(135deg, #1e3a5f, #1e40af, #0e7490);
+            --glow: rgba(96,165,250,0.1);
+        }
+
+        /* ===== Reset & Base ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* ===== Top Bar ===== */
+        .topbar {
+            background: var(--bg-card); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+            padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .topbar .logo {
+            font-size: 1.4rem; font-weight: 800; color: var(--primary);
+            display: flex; align-items: center; gap: 0.5rem; text-decoration: none;
+        }
+        .topbar-actions { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+        .topbar-actions a {
+            color: var(--primary); text-decoration: none; font-weight: 600; font-size: 0.85rem;
+            padding: 0.45rem 0.9rem; border-radius: 8px; border: 1px solid var(--primary); transition: all 0.3s;
+        }
+        .topbar-actions a:hover { background: var(--primary); color: #fff; }
+        .theme-toggle { background: none; border: none; font-size: 1.3rem; cursor: pointer; }
+
+        /* ===== Page Header ===== */
+        .page-header {
+            background: var(--gradient); color: #fff; padding: 2.5rem 5% 2rem; text-align: center;
+        }
+        .page-header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.3rem; }
+        .page-header p { opacity: 0.85; font-size: 1rem; max-width: 600px; margin: 0 auto; }
+
+        /* ===== Layout ===== */
+        .admin-layout {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+            padding: 2rem 5%; max-width: 1400px; margin: 0 auto;
+        }
+        @media (max-width: 900px) { .admin-layout { grid-template-columns: 1fr; } }
+
+        /* ===== Card ===== */
+        .card {
+            background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--border);
+            border-radius: 16px; padding: 2rem; box-shadow: 0 6px 25px rgba(0,0,0,0.05);
+            transition: transform 0.25s;
+        }
+        .card:hover { transform: translateY(-2px); }
+        .card h2 {
+            color: var(--primary); font-size: 1.25rem; margin-bottom: 1.2rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        /* ===== Form Styles ===== */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-grid .full-width { grid-column: 1 / -1; }
+        .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+        .form-group label {
+            font-weight: 600; font-size: 0.8rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .form-group .hint {
+            font-size: 0.72rem; color: var(--text-muted); font-weight: 400;
+            text-transform: none; letter-spacing: normal;
+        }
+        .form-input {
+            width: 100%; padding: 0.75rem 1rem; border-radius: 10px;
+            border: 2px solid var(--border); background: var(--bg); color: var(--text);
+            font-size: 0.95rem; outline: none; transition: border 0.3s, box-shadow 0.3s;
+        }
+        .form-input:focus {
+            border-color: var(--primary); box-shadow: 0 0 0 3px var(--glow);
+        }
+        .form-input.error { border-color: var(--danger); }
+
+        /* ===== Buttons ===== */
+        .btn-row { display: flex; gap: 0.8rem; margin-top: 1.2rem; }
+        .btn {
+            padding: 0.85rem 2rem; border: none; border-radius: 12px; font-weight: 700;
+            cursor: pointer; font-size: 0.95rem; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: var(--gradient); color: #fff; box-shadow: 0 4px 15px rgba(13,71,161,0.2); flex: 1; }
+        .btn-primary:hover { box-shadow: 0 8px 25px rgba(13,71,161,0.3); }
+        .btn-secondary {
+            background: transparent; color: var(--primary); border: 2px solid var(--primary);
+        }
+        .btn-danger {
+            background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid var(--danger);
+            padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+        }
+        .btn-danger:hover { background: var(--danger); color: #fff; }
+
+        /* ===== Messages ===== */
+        .msg {
+            padding: 0.85rem 1rem; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+            margin-top: 1rem; display: none; text-align: center; animation: fadeSlide 0.4s ease;
+        }
+        .msg-success { background: rgba(16,185,129,0.1); color: #059669; border: 1px solid rgba(16,185,129,0.3); }
+        .msg-error { background: rgba(239,68,68,0.1); color: #dc2626; border: 1px solid rgba(239,68,68,0.3); }
+
+        /* ===== Data Table ===== */
+        .data-table-wrap { max-height: 500px; overflow-y: auto; border-radius: 10px; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .data-table th, .data-table td {
+            padding: 0.65rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border);
+        }
+        .data-table th {
+            color: var(--primary); font-weight: 700; position: sticky; top: 0;
+            background: var(--bg-card); z-index: 1;
+        }
+        .data-table tr:hover { background: var(--glow); }
+        .empty-state {
+            text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);
+        }
+        .empty-state span { font-size: 2.5rem; display: block; margin-bottom: 0.8rem; }
+
+        /* ===== Stats Row ===== */
+        .stats-row {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-chip {
+            text-align: center; padding: 0.8rem; border-radius: 12px;
+            background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(34,211,238,0.08));
+            border: 1px solid rgba(59,130,246,0.15);
+        }
+        .stat-chip .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); display: block; }
+        .stat-chip .lbl { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+
+        /* ===== Animations ===== */
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: 1fr; }
+            .page-header h1 { font-size: 1.5rem; }
+            .admin-layout { padding: 1rem 3%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Top Bar ===== -->
+    <div class="topbar">
+        <a href="index.html" class="logo">💧 <strong>Aqua</strong>Guard</a>
+        <div class="topbar-actions">
+            <a href="index.html">← Main Site</a>
+            <a href="dashboard.html">🖥️ Dashboard</a>
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+        </div>
+    </div>
+
+    <!-- ===== Page Header ===== -->
+    <div class="page-header">
+        <h1>🔧 Admin Data Manager</h1>
+        <p>Add or update groundwater data for any city. Changes are stored locally and automatically reflected on the Dashboard.</p>
+    </div>
+
+    <!-- ===== Main Layout ===== -->
+    <div class="admin-layout">
+
+        <!-- LEFT: Form Card -->
+        <div class="card">
+            <h2>📝 Add / Update City Data</h2>
+
+            <form id="adminForm" novalidate>
+                <div class="form-grid">
+
+                    <!-- Location (full width) -->
+                    <div class="form-group full-width">
+                        <label for="inputCity">Location (City Name)</label>
+                        <input type="text" id="inputCity" class="form-input" list="cityList"
+                               placeholder="e.g. Delhi, Mumbai, Jaipur..." required>
+                        <datalist id="cityList">
+                            <option value="Mumbai"><option value="Delhi"><option value="Bangalore"><option value="Hyderabad">
+                            <option value="Chennai"><option value="Kolkata"><option value="Ahmedabad"><option value="Pune">
+                            <option value="Jaipur"><option value="Lucknow"><option value="Kanpur"><option value="Nagpur">
+                            <option value="Indore"><option value="Bhopal"><option value="Patna"><option value="Jodhpur">
+                            <option value="Surat"><option value="Guwahati"><option value="Shillong"><option value="Dehradun">
+                            <option value="Chandigarh"><option value="Srinagar"><option value="Jammu"><option value="Leh">
+                            <option value="Thiruvananthapuram"><option value="Kochi"><option value="Raipur"><option value="Ranchi">
+                            <option value="Coimbatore"><option value="Varanasi"><option value="Agra"><option value="Visakhapatnam">
+                        </datalist>
+                    </div>
+
+                    <!-- Depth (Water Level) -->
+                    <div class="form-group">
+                        <label for="inputDepth">Depth (Water Level)
+                            <span class="hint">meters below surface</span>
+                        </label>
+                        <input type="number" id="inputDepth" class="form-input" placeholder="e.g. 12.5" min="0" max="500" step="0.1" required>
+                    </div>
+
+                    <!-- Recharge % (maps to inverse of drought) -->
+                    <div class="form-group">
+                        <label for="inputRecharge">Recharge %
+                            <span class="hint">0–100, higher = better</span>
+                        </label>
+                        <input type="number" id="inputRecharge" class="form-input" placeholder="e.g. 60" min="0" max="100" step="1" required>
+                    </div>
+
+                    <!-- Extraction % (maps to drought risk) -->
+                    <div class="form-group">
+                        <label for="inputExtraction">Extraction %
+                            <span class="hint">0–100, higher = riskier</span>
+                        </label>
+                        <input type="number" id="inputExtraction" class="form-input" placeholder="e.g. 45" min="0" max="100" step="1" required>
+                    </div>
+
+                    <!-- pH -->
+                    <div class="form-group">
+                        <label for="inputPH">pH Level
+                            <span class="hint">safe range: 6.5–8.5</span>
+                        </label>
+                        <input type="number" id="inputPH" class="form-input" placeholder="e.g. 7.3" min="0" max="14" step="0.1" required>
+                    </div>
+
+                    <!-- TDS -->
+                    <div class="form-group">
+                        <label for="inputTDS">TDS (mg/L)
+                            <span class="hint">total dissolved solids</span>
+                        </label>
+                        <input type="number" id="inputTDS" class="form-input" placeholder="e.g. 500" min="0" max="5000" step="1" required>
+                    </div>
+
+                    <!-- Fluoride -->
+                    <div class="form-group">
+                        <label for="inputFluoride">Fluoride (mg/L)
+                            <span class="hint">BIS limit: 1.5 mg/L</span>
+                        </label>
+                        <input type="number" id="inputFluoride" class="form-input" placeholder="e.g. 0.7" min="0" max="20" step="0.1" required>
+                    </div>
+
+                    <!-- Nitrate -->
+                    <div class="form-group">
+                        <label for="inputNitrate">Nitrate (mg/L)
+                            <span class="hint">BIS limit: 45 mg/L</span>
+                        </label>
+                        <input type="number" id="inputNitrate" class="form-input" placeholder="e.g. 20" min="0" max="500" step="1" required>
+                    </div>
+
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary">💾 Save Data</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">🗑️ Clear</button>
+                </div>
+            </form>
+
+            <!-- Status Messages -->
+            <div id="msgSuccess" class="msg msg-success">✅ Data saved successfully! Dashboard will reflect changes on next load.</div>
+            <div id="msgError" class="msg msg-error" id="msgError">❌ Please fix the highlighted fields before saving.</div>
+        </div>
+
+        <!-- RIGHT: Stored Data Card -->
+        <div class="card">
+            <h2>📊 Stored Data Overview</h2>
+
+            <!-- Quick Stats -->
+            <div class="stats-row">
+                <div class="stat-chip">
+                    <span class="val" id="statCities">0</span>
+                    <span class="lbl">Cities</span>
+                </div>
+                <div class="stat-chip">
+                    <span class="val" id="statLastUpdate">—</span>
+                    <span class="lbl">Last Updated</span>
+                </div>
+                <div class="stat-chip">
+                    <span class="val" id="statSize">0 B</span>
+                    <span class="lbl">Storage Used</span>
+                </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="data-table-wrap">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>City</th>
+                            <th>pH</th>
+                            <th>TDS</th>
+                            <th>Fluoride</th>
+                            <th>Risk</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataBody">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+                <div class="empty-state" id="emptyState">
+                    <span>📭</span>
+                    <p>No data stored yet. Use the form to add city data.</p>
+                </div>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="btn-row" style="margin-top: 1rem;">
+                <button class="btn btn-danger" onclick="clearAllData()" style="flex:1; padding: 0.7rem;">🗑️ Clear All Stored Data</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== JavaScript ===== -->
+    <script>
+    // =========================================================
+    // THEME TOGGLE — same pattern as dashboard
+    // =========================================================
+    function toggleTheme() {
+        const root = document.documentElement;
+        const current = root.getAttribute('data-theme');
+        const next = current === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        document.querySelector('.theme-toggle').textContent = next === 'light' ? '🌙' : '☀️';
+    }
+
+    // =========================================================
+    // CONSTANTS
+    // =========================================================
+    const STORAGE_KEY = 'groundwaterData';   // localStorage key shared with dashboard
+
+    // =========================================================
+    // FORM SUBMISSION — validate, build data object, save
+    // =========================================================
+    document.getElementById('adminForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        hideMessages();
+
+        // 1. Grab all input values
+        const city      = document.getElementById('inputCity').value.trim();
+        const depth     = parseFloat(document.getElementById('inputDepth').value);
+        const recharge  = parseFloat(document.getElementById('inputRecharge').value);
+        const extraction= parseFloat(document.getElementById('inputExtraction').value);
+        const ph        = parseFloat(document.getElementById('inputPH').value);
+        const tds       = parseFloat(document.getElementById('inputTDS').value);
+        const fluoride  = parseFloat(document.getElementById('inputFluoride').value);
+        const nitrate   = parseFloat(document.getElementById('inputNitrate').value);
+
+        // 2. Validate each field
+        let valid = true;
+        const fields = [
+            { id: 'inputCity',       check: () => city.length > 0 },
+            { id: 'inputDepth',      check: () => !isNaN(depth) && depth >= 0 && depth <= 500 },
+            { id: 'inputRecharge',   check: () => !isNaN(recharge) && recharge >= 0 && recharge <= 100 },
+            { id: 'inputExtraction', check: () => !isNaN(extraction) && extraction >= 0 && extraction <= 100 },
+            { id: 'inputPH',         check: () => !isNaN(ph) && ph >= 0 && ph <= 14 },
+            { id: 'inputTDS',        check: () => !isNaN(tds) && tds >= 0 && tds <= 5000 },
+            { id: 'inputFluoride',   check: () => !isNaN(fluoride) && fluoride >= 0 && fluoride <= 20 },
+            { id: 'inputNitrate',    check: () => !isNaN(nitrate) && nitrate >= 0 && nitrate <= 500 },
+        ];
+
+        // Clear previous error styling
+        fields.forEach(f => document.getElementById(f.id).classList.remove('error'));
+
+        // Check each field
+        fields.forEach(f => {
+            if (!f.check()) {
+                document.getElementById(f.id).classList.add('error');
+                valid = false;
+            }
+        });
+
+        if (!valid) {
+            showMessage('error');
+            return;
+        }
+
+        // 3. Build the city data object
+        //    Maps user inputs to the cityProfiles format used by the dashboard
+        //    - "hardness" is derived from depth (depth * 30, capped at 1500)
+        //    - "drought" maps to extraction %
+        //    - "flood" maps to recharge % (higher recharge = higher flood potential from rainfall)
+        //    - AI risk is auto-calculated from the values
+        const hardness = Math.min(Math.round(depth * 30), 1500);
+        const drought  = Math.round(extraction);
+        const flood    = Math.round(recharge);
+        const cyclone  = Math.round(Math.max(0, flood * 0.4));  // Derived estimate
+
+        // Auto-calculate risk level based on values
+        const risk = calculateRisk(drought, flood, tds, fluoride);
+
+        // Auto-generate AI insights based on parameters
+        const insights = generateInsights(city, ph, tds, fluoride, nitrate, drought);
+
+        const cityData = {
+            name: city,
+            hardness: hardness,
+            tds: Math.round(tds),
+            ph: ph.toFixed(1),
+            fluoride: fluoride.toFixed(1),
+            flood: flood,
+            drought: drought,
+            cyclone: cyclone,
+            risk: risk,
+            insights: insights,
+            // Extra fields for admin reference
+            _nitrate: nitrate,
+            _depth: depth,
+            _recharge: recharge,
+            _updatedAt: new Date().toISOString()
+        };
+
+        // 4. Read existing data from localStorage, merge, and save
+        let storedData = {};
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) storedData = JSON.parse(raw);
+        } catch (err) {
+            console.warn('Could not parse existing localStorage data, starting fresh.', err);
+        }
+
+        // Safe merge — existing data preserved, only this city is updated
+        storedData[city] = { ...storedData[city], ...cityData };
+
+        // 5. Write back to localStorage
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(storedData));
+        } catch (err) {
+            console.error('localStorage write failed:', err);
+            document.getElementById('msgError').textContent = '❌ Storage quota exceeded or unavailable.';
+            showMessage('error');
+            return;
+        }
+
+        // 6. Show success & refresh table
+        showMessage('success');
+        refreshDataTable();
+        clearForm();
+    });
+
+    // =========================================================
+    // AI RISK CALCULATION — rule-based prediction logic
+    // =========================================================
+    function calculateRisk(drought, flood, tds, fluoride) {
+        // Scoring system: higher score = higher risk
+        let score = 0;
+
+        if (drought > 80) score += 3;
+        else if (drought > 50) score += 2;
+        else if (drought > 30) score += 1;
+
+        if (flood > 70) score += 2;
+        else if (flood > 40) score += 1;
+
+        if (tds > 1000) score += 2;
+        else if (tds > 500) score += 1;
+
+        if (fluoride > 1.5) score += 2;
+        else if (fluoride > 1.0) score += 1;
+
+        // Map score to risk label
+        if (score >= 7) return 'Critical Scarcity';
+        if (score >= 5) return 'High Danger';
+        if (score >= 3) return 'Warning';
+        return 'Moderate';
+    }
+
+    // =========================================================
+    // AI INSIGHTS GENERATION — contextual text from parameters
+    // =========================================================
+    function generateInsights(city, ph, tds, fluoride, nitrate, drought) {
+        const parts = [];
+
+        // pH analysis
+        if (ph < 6.5) parts.push('Acidic groundwater detected — corrosive to pipes.');
+        else if (ph > 8.5) parts.push('Alkaline water detected — taste and lathering issues expected.');
+        else parts.push('pH within safe BIS range (6.5–8.5).');
+
+        // TDS analysis
+        if (tds > 1000) parts.push(`TDS at ${tds} mg/L exceeds BIS permissible limit — RO filtration strongly recommended.`);
+        else if (tds > 500) parts.push(`TDS at ${tds} mg/L is above desirable limit — basic filtration advised.`);
+
+        // Fluoride analysis
+        if (fluoride > 1.5) parts.push(`Fluoride at ${fluoride} mg/L exceeds safe limit — risk of dental/skeletal fluorosis.`);
+
+        // Nitrate analysis
+        if (nitrate > 45) parts.push(`Nitrate at ${nitrate} mg/L exceeds BIS limit — agricultural runoff likely source.`);
+
+        // Drought analysis
+        if (drought > 70) parts.push('High extraction rate — aquifer stress likely within 1-2 years.');
+        else if (drought > 40) parts.push('Moderate extraction — monitoring recommended to prevent over-exploitation.');
+
+        return parts.join(' ') || `Standard groundwater parameters recorded for ${city}. No critical alerts.`;
+    }
+
+    // =========================================================
+    // UI HELPERS
+    // =========================================================
+    function showMessage(type) {
+        document.getElementById('msgSuccess').style.display = type === 'success' ? 'block' : 'none';
+        document.getElementById('msgError').style.display = type === 'error' ? 'block' : 'none';
+        // Auto-hide after 4 seconds
+        setTimeout(hideMessages, 4000);
+    }
+
+    function hideMessages() {
+        document.getElementById('msgSuccess').style.display = 'none';
+        document.getElementById('msgError').style.display = 'none';
+    }
+
+    function clearForm() {
+        document.getElementById('adminForm').reset();
+        // Remove any error highlights
+        document.querySelectorAll('.form-input.error').forEach(el => el.classList.remove('error'));
+    }
+
+    // =========================================================
+    // DATA TABLE — reads localStorage and renders stored cities
+    // =========================================================
+    function refreshDataTable() {
+        const tbody = document.getElementById('dataBody');
+        const empty = document.getElementById('emptyState');
+        let storedData = {};
+
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) storedData = JSON.parse(raw);
+        } catch (err) {
+            console.warn('Could not read localStorage:', err);
+        }
+
+        const cities = Object.keys(storedData);
+
+        // Update stats
+        document.getElementById('statCities').textContent = cities.length;
+        const rawBytes = new Blob([JSON.stringify(storedData)]).size;
+        document.getElementById('statSize').textContent = rawBytes > 1024
+            ? (rawBytes / 1024).toFixed(1) + ' KB'
+            : rawBytes + ' B';
+
+        // Find latest update time
+        let latest = null;
+        cities.forEach(c => {
+            const t = storedData[c]._updatedAt;
+            if (t && (!latest || t > latest)) latest = t;
+        });
+        document.getElementById('statLastUpdate').textContent = latest
+            ? new Date(latest).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+            : '—';
+
+        if (cities.length === 0) {
+            tbody.innerHTML = '';
+            empty.style.display = 'block';
+            document.getElementById('dataTable').style.display = 'none';
+            return;
+        }
+
+        empty.style.display = 'none';
+        document.getElementById('dataTable').style.display = 'table';
+
+        // Build table rows
+        tbody.innerHTML = cities.map(city => {
+            const d = storedData[city];
+            const riskClass = d.risk.includes('Critical') || d.risk.includes('Danger')
+                ? 'color:var(--danger)'
+                : (d.risk.includes('Warning') ? 'color:var(--warning)' : 'color:var(--success)');
+            return `<tr>
+                <td><strong>${city}</strong></td>
+                <td>${d.ph}</td>
+                <td>${d.tds}</td>
+                <td>${d.fluoride}</td>
+                <td style="${riskClass}; font-weight:700;">${d.risk}</td>
+                <td><button class="btn-danger" onclick="deleteCity('${city.replace(/'/g, "\\'")}')">✕</button></td>
+            </tr>`;
+        }).join('');
+    }
+
+    // =========================================================
+    // DELETE SINGLE CITY
+    // =========================================================
+    function deleteCity(city) {
+        if (!confirm(`Remove data for "${city}"?`)) return;
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const data = JSON.parse(raw);
+                delete data[city];
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            }
+        } catch (err) {
+            console.error('Delete failed:', err);
+        }
+        refreshDataTable();
+    }
+
+    // =========================================================
+    // CLEAR ALL STORED DATA
+    // =========================================================
+    function clearAllData() {
+        if (!confirm('⚠️ This will remove ALL stored groundwater data. Are you sure?')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        refreshDataTable();
+    }
+
+    // =========================================================
+    // LOAD TABLE ON PAGE OPEN
+    // =========================================================
+    refreshDataTable();
+    </script>
+
+</body>
+</html>

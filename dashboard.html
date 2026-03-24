@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaGuard | Smart Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0d47a1; --primary-light: #3b82f6; --accent: #22d3ee;
+            --bg: #f0f7ff; --bg-card: rgba(255,255,255,0.85); --text: #1e293b; --text-muted: #64748b;
+            --border: rgba(255,255,255,0.5); --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --gradient: linear-gradient(135deg, #0d47a1, #1976d2, #0891b2);
+        }
+        [data-theme="dark"] {
+            --primary: #60a5fa; --primary-light: #93c5fd; --accent: #22d3ee;
+            --bg: #0f172a; --bg-card: rgba(30,41,59,0.85); --text: #f1f5f9; --text-muted: #94a3b8;
+            --border: rgba(255,255,255,0.1); --gradient: linear-gradient(135deg, #1e3a5f, #1e40af, #0e7490);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+        
+        /* Top Bar */
+        .topbar { background: var(--bg-card); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .topbar .logo { font-size: 1.4rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+        .topbar-actions { display: flex; gap: 1rem; align-items: center; }
+        .topbar-actions a { color: var(--primary); text-decoration: none; font-weight: 600; font-size: 0.9rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--primary); transition: all 0.3s; }
+        .topbar-actions a:hover { background: var(--primary); color: #fff; }
+        .theme-toggle { background: none; border: none; font-size: 1.3rem; cursor: pointer; }
+
+        /* Phase System */
+        .phase { display: none; animation: fadeSlide 0.5s ease; }
+        .phase.active { display: block; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Welcome Phase */
+        .welcome { text-align: center; padding: 5rem 5% 3rem; }
+        .welcome h1 { font-size: 2.8rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+        .welcome p { color: var(--text-muted); font-size: 1.15rem; max-width: 700px; margin: 0 auto 3rem; }
+        .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+        .role-card { background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem 2rem; cursor: pointer; transition: all 0.35s; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.06); position:relative; overflow:hidden; }
+        .role-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background: var(--gradient); transform: scaleX(0); transition: transform 0.35s; transform-origin: left; }
+        .role-card:hover { transform: translateY(-8px); box-shadow: 0 15px 40px rgba(13,71,161,0.15); }
+        .role-card:hover::before { transform: scaleX(1); }
+        .role-icon { width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 1.2rem; background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(34,211,238,0.12)); border: 1px solid rgba(59,130,246,0.2); }
+        .role-card h3 { font-size: 1.3rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .role-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+        /* Location Phase */
+        .location-phase { text-align: center; padding: 5rem 5%; }
+        .location-phase h2 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .location-phase p { color: var(--text-muted); margin-bottom: 2rem; }
+        .loc-input-wrap { max-width: 500px; margin: 0 auto; position: relative; }
+        .loc-input { width: 100%; padding: 1.2rem 1.5rem; border-radius: 14px; border: 2px solid var(--border); background: var(--bg-card); color: var(--text); font-size: 1.1rem; font-weight: 500; outline: none; transition: border 0.3s; }
+        .loc-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(59,130,246,0.15); }
+        .loc-btn { margin-top: 1.5rem; padding: 1rem 3rem; border: none; border-radius: 12px; background: var(--gradient); color: #fff; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        .loc-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(13,71,161,0.3); }
+        .back-link { display: inline-block; margin-top: 1.5rem; color: var(--text-muted); cursor: pointer; font-weight: 600; }
+
+        /* Dashboard Phase */
+        .dash-header { background: var(--gradient); color: #fff; padding: 2.5rem 5% 2rem; }
+        .dash-header h2 { font-size: 1.8rem; font-weight: 800; }
+        .dash-header p { opacity: 0.85; margin-top: 0.3rem; }
+        .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; padding: 2rem 5%; }
+        .dash-card { background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 16px; padding: 1.8rem; box-shadow: 0 6px 25px rgba(0,0,0,0.05); transition: transform 0.25s; }
+        .dash-card:hover { transform: translateY(-4px); }
+        .dash-card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 1rem; background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(34,211,238,0.12)); }
+        .dash-card h3 { color: var(--primary); font-size: 1.15rem; margin-bottom: 0.5rem; }
+        .dash-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+
+        /* Gauge */
+        .gauge-wrap { display: flex; align-items: center; gap: 1.5rem; margin: 1rem 0; }
+        .gauge-bar { flex: 1; height: 14px; background: rgba(0,0,0,0.08); border-radius: 7px; overflow: hidden; }
+        .gauge-fill { height: 100%; border-radius: 7px; transition: width 1.5s ease; }
+        .gauge-val { font-size: 1.8rem; font-weight: 800; color: var(--primary); min-width: 70px; text-align: right; }
+
+        /* Risk Indicator */
+        .risk-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.2rem; border-radius: 99px; font-weight: 700; font-size: 0.95rem; }
+        .risk-high { background: rgba(239,68,68,0.12); color: #dc2626; }
+        .risk-med { background: rgba(245,158,11,0.12); color: #d97706; }
+        .risk-low { background: rgba(16,185,129,0.12); color: #059669; }
+
+        /* Quality Verdict */
+        .verdict { padding: 1rem; border-radius: 12px; font-weight: 700; font-size: 1.1rem; text-align: center; margin: 0.8rem 0; }
+        .verdict.safe { background: rgba(16,185,129,0.1); color: #059669; border: 1px solid rgba(16,185,129,0.3); }
+        .verdict.unsafe { background: rgba(239,68,68,0.1); color: #dc2626; border: 1px solid rgba(239,68,68,0.3); }
+
+        /* Table */
+        .dash-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; }
+        .dash-table th, .dash-table td { padding: 0.7rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .dash-table th { color: var(--primary); font-weight: 700; }
+        .cell-yes { color: var(--success); font-weight: 700; }
+        .cell-no { color: var(--danger); font-weight: 700; }
+        .cell-mod { color: var(--warning); font-weight: 700; }
+
+        /* Tips List */
+        .tips-list { list-style: none; }
+        .tips-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; display: flex; align-items: start; gap: 0.6rem; }
+        .tips-list li:last-child { border: none; }
+        .tip-icon { flex-shrink: 0; }
+
+        /* Forms */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem; }
+        .form-input { width: 100%; padding: 0.8rem 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; outline: none; }
+        .form-input:focus { border-color: var(--primary); }
+        .form-btn { padding: 0.8rem 2rem; border: none; border-radius: 10px; background: var(--gradient); color: #fff; font-weight: 700; cursor: pointer; font-size: 0.95rem; width: 100%; margin-top: 0.5rem; transition: transform 0.2s; }
+        .form-btn:hover { transform: translateY(-2px); }
+        .form-success { display: none; background: rgba(16,185,129,0.1); color: #059669; padding: 0.8rem; border-radius: 8px; text-align: center; font-weight: 600; margin-top: 0.8rem; }
+
+        /* Pricing */
+        .tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+        .tier-card { text-align: center; padding: 1rem; border-radius: 12px; border: 2px solid var(--border); cursor: pointer; transition: all 0.3s; }
+        .tier-card:hover, .tier-card.selected { border-color: var(--primary); background: rgba(59,130,246,0.05); }
+        .tier-price { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .tier-name { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+
+        /* Problem/Solution Section */
+        .info-section { padding: 2rem 5%; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+        .info-card h3 { color: var(--primary); margin-bottom: 0.8rem; font-size: 1.2rem; }
+        .info-card p, .info-card li { color: var(--text-muted); line-height: 1.7; font-size: 0.95rem; }
+        .info-card ul { padding-left: 1.2rem; }
+        .info-card li { margin-bottom: 0.4rem; }
+
+        @media (max-width: 768px) {
+            .welcome h1 { font-size: 2rem; }
+            .role-grid { grid-template-columns: 1fr; }
+            .dash-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="topbar">
+        <a href="index.html" class="logo">💧 <strong>Aqua</strong>Guard</a>
+        <div class="topbar-actions">
+            <a href="index.html">← Main Site</a>
+            <a href="admin.html" style="background:rgba(13,71,161,0.08);">🔧 Admin Panel</a>
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+        </div>
+    </div>
+
+    <!-- Phase 1: Welcome & Role Selection -->
+    <div id="phaseWelcome" class="phase active">
+        <div class="welcome">
+            <h1>💧 Smart Groundwater Dashboard</h1>
+            <p>AI-powered monitoring and decision support system inspired by <strong>Central Ground Water Board (CGWB)</strong> data. Select your profile to access tailored water intelligence.</p>
+            <div class="role-grid">
+                <div class="role-card" onclick="selectRole('general')">
+                    <div class="role-icon">🧑</div>
+                    <h3>General User</h3>
+                    <p>Check water level, quality, drought risk, irrigation advice, and conservation tips for your area.</p>
+                </div>
+                <div class="role-card" onclick="selectRole('lab')">
+                    <div class="role-icon">🧪</div>
+                    <h3>Lab / Testing Center</h3>
+                    <p>Submit test results, request sample collection, and partner with the AquaGuard monitoring network.</p>
+                </div>
+                <div class="role-card" onclick="selectRole('industry')">
+                    <div class="role-icon">🏭</div>
+                    <h3>Industry</h3>
+                    <p>Request groundwater hardness analysis, access compliance reports, and explore paid service tiers.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problem / Solution Info -->
+        <div class="info-section">
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🔴 The Problem</h3>
+                    <p>India faces a severe groundwater crisis. Over <strong>17% of assessment blocks</strong> are classified as over-exploited by CGWB. Most citizens lack awareness about the quality and availability of groundwater in their locality.</p>
+                </div>
+                <div class="info-card">
+                    <h3>🟢 Our Solution</h3>
+                    <p>AquaGuard provides an <strong>AI-driven monitoring and prediction system</strong> that brings CGWB-inspired data directly to citizens, labs, and industries through an intuitive dashboard with actionable intelligence.</p>
+                </div>
+                <div class="info-card">
+                    <h3>🔮 How AI Works Here</h3>
+                    <p>Our system uses <strong>rule-based prediction algorithms</strong> analyzing historical water level trends, rainfall patterns, soil permeability, and extraction rates to forecast drought windows and quality degradation timelines.</p>
+                </div>
+                <div class="info-card">
+                    <h3>⭐ Why It's Unique</h3>
+                    <ul>
+                        <li>Role-based personalized dashboards</li>
+                        <li>City-level CGWB data extraction</li>
+                        <li>Drought risk timeline predictions</li>
+                        <li>Irrigation crop suitability matching</li>
+                        <li>Lab partnership and industry compliance</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>📡 Data Source</h3>
+                    <p>Inspired by <strong>CGWB's 6,584+ observation wells</strong> across India. Currently uses simulated data modeled on CGWB concepts. Designed for seamless real API integration when CGWB data becomes programmatically accessible.</p>
+                </div>
+                <div class="info-card">
+                    <h3>🚀 Future Scope</h3>
+                    <ul>
+                        <li>Direct CGWB API integration</li>
+                        <li>IoT sensor network support</li>
+                        <li>ML-based contamination prediction</li>
+                        <li>Mobile app with push alerts</li>
+                        <li>Multi-language regional support</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phase 2: Location Input -->
+    <div id="phaseLocation" class="phase">
+        <div class="location-phase">
+            <h2>📍 Enter Your Location</h2>
+            <p id="roleLabel">Fetching water data for your area...</p>
+            <div class="loc-input-wrap">
+                <input type="text" id="cityInput" class="loc-input" list="dashCityList" placeholder="Type your city name...">
+                <datalist id="dashCityList">
+                    <option value="Mumbai"><option value="Delhi"><option value="Bangalore"><option value="Hyderabad">
+                    <option value="Chennai"><option value="Kolkata"><option value="Ahmedabad"><option value="Pune">
+                    <option value="Jaipur"><option value="Lucknow"><option value="Kanpur"><option value="Nagpur">
+                    <option value="Indore"><option value="Bhopal"><option value="Patna"><option value="Jodhpur">
+                    <option value="Surat"><option value="Guwahati"><option value="Shillong"><option value="Dehradun">
+                    <option value="Chandigarh"><option value="Srinagar"><option value="Jammu"><option value="Leh">
+                    <option value="Thiruvananthapuram"><option value="Kochi"><option value="Raipur"><option value="Ranchi">
+                    <option value="Coimbatore"><option value="Varanasi"><option value="Agra"><option value="Visakhapatnam">
+                </datalist>
+                <button class="loc-btn" onclick="launchDashboard()">🔍 Launch Dashboard</button>
+            </div>
+            <span class="back-link" onclick="goBack()">← Change Role</span>
+        </div>
+    </div>
+
+    <!-- Phase 3: Dashboard -->
+    <div id="phaseDashboard" class="phase">
+        <div class="dash-header">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                <div>
+                    <h2 id="dashTitle">Dashboard</h2>
+                    <p id="dashSubtitle">Loading data...</p>
+                </div>
+                <span class="back-link" style="color:#fff; opacity:0.8;" onclick="goBack()">← Change Location</span>
+            </div>
+        </div>
+        <div id="dashContent" class="dash-grid"></div>
+    </div>
+
+    <script>
+    let selectedRole = '';
+    let cityData = null;
+
+    // Theme Toggle
+    function toggleTheme() {
+        const root = document.documentElement;
+        const current = root.getAttribute('data-theme');
+        const next = current === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        document.querySelector('.theme-toggle').textContent = next === 'light' ? '🌙' : '☀️';
+    }
+
+    function showPhase(id) {
+        document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function selectRole(role) {
+        selectedRole = role;
+        const labels = { general: '🧑 General User', lab: '🧪 Lab / Testing Center', industry: '🏭 Industry' };
+        document.getElementById('roleLabel').innerHTML = `Role: <strong>${labels[role]}</strong> — Enter your city to load CGWB-sourced water intelligence.`;
+        showPhase('phaseLocation');
+    }
+
+    function goBack() {
+        showPhase('phaseLocation');
+    }
+
+    async function launchDashboard() {
+        const city = document.getElementById('cityInput').value.trim();
+        if (!city) { alert('Please enter a city name.'); return; }
+        
+        try {
+            const res = await fetch(`http://localhost:3000/api/city-predict?city=${encodeURIComponent(city)}`);
+            cityData = await res.json();
+        } catch(e) {
+            cityData = { name: city, hardness:200, tds:500, ph:'7.3', fluoride:'0.7', flood:40, drought:40, cyclone:15, risk:'Moderate', insights:'Backend offline. Showing defaults.' };
+        }
+        
+        // ===== ADMIN PANEL MERGE: Override server data with localStorage if available =====
+        // Reads data saved by admin.html and safely merges it over the server response
+        try {
+            const storedRaw = localStorage.getItem('groundwaterData');
+            if (storedRaw) {
+                const storedData = JSON.parse(storedRaw);
+                // Check if admin has saved data for this specific city
+                if (storedData[city]) {
+                    // Safe merge: keep server defaults, override only admin-provided fields
+                    cityData = { ...cityData, ...storedData[city] };
+                    console.log(`[AquaGuard] Admin override applied for ${city}`);
+                }
+            }
+        } catch(err) {
+            // If localStorage is corrupted or unavailable, silently continue with server data
+            console.warn('[AquaGuard] Could not read admin localStorage data:', err);
+        }
+        
+        const titles = { general: '🧑 General User Dashboard', lab: '🧪 Lab Dashboard', industry: '🏭 Industry Dashboard' };
+        document.getElementById('dashTitle').textContent = titles[selectedRole];
+        document.getElementById('dashSubtitle').textContent = `${cityData.name} — CGWB Data Extraction`;
+        
+        if (selectedRole === 'general') renderGeneralDash();
+        else if (selectedRole === 'lab') renderLabDash();
+        else renderIndustryDash();
+        
+        showPhase('phaseDashboard');
+    }
+
+    function renderGeneralDash() {
+        const d = cityData;
+        const depthM = (d.hardness / 30).toFixed(1);
+        const consumable = d.tds < 600 && parseFloat(d.fluoride) < 1.5;
+        const droughtYears = d.drought > 70 ? '1-2' : (d.drought > 40 ? '3-5' : '10+');
+        const droughtClass = d.drought > 70 ? 'risk-high' : (d.drought > 40 ? 'risk-med' : 'risk-low');
+        const droughtEmoji = d.drought > 70 ? '🔴' : (d.drought > 40 ? '🟡' : '🟢');
+
+        document.getElementById('dashContent').innerHTML = `
+            <div class="dash-card">
+                <div class="dash-card-icon">📊</div>
+                <h3>Water Level Status</h3>
+                <p>Estimated groundwater depth for ${d.name}</p>
+                <div class="gauge-wrap">
+                    <div class="gauge-bar"><div class="gauge-fill" style="width:${Math.min(d.drought, 100)}%; background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));"></div></div>
+                    <span class="gauge-val">${depthM}m</span>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-muted);">Meters below ground surface. Higher values indicate deeper, more stressed aquifers.</p>
+            </div>
+            <div class="dash-card">
+                <div class="dash-card-icon">🧪</div>
+                <h3>Water Quality Analysis</h3>
+                <table class="dash-table">
+                    <tr><th>Parameter</th><th>Value</th><th>BIS Limit</th></tr>
+                    <tr><td>Hardness (CaCO3)</td><td>${d.hardness} mg/L</td><td>300 mg/L</td></tr>
+                    <tr><td>TDS</td><td>${d.tds} mg/L</td><td>500 mg/L</td></tr>
+                    <tr><td>pH</td><td>${d.ph}</td><td>6.5 - 8.5</td></tr>
+                    <tr><td>Fluoride</td><td>${d.fluoride} mg/L</td><td>1.5 mg/L</td></tr>
+                </table>
+                <div class="verdict ${consumable ? 'safe' : 'unsafe'}">${consumable ? '✅ Water is Consumable (within BIS limits)' : '❌ Water is NOT Consumable without treatment'}</div>
+            </div>
+            <div class="dash-card">
+                <div class="dash-card-icon">🌡️</div>
+                <h3>Climate & Drought Risk</h3>
+                <p>AI-predicted drought timeline based on extraction rates, rainfall trends, and aquifer capacity.</p>
+                <div style="margin: 1rem 0;">
+                    <span class="risk-badge ${droughtClass}">${droughtEmoji} Drought Risk: ${droughtYears} Years</span>
+                </div>
+                <p style="font-size:0.9rem;">${d.insights}</p>
+                <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <span class="risk-badge risk-low">🟢 Low (10yr)</span>
+                    <span class="risk-badge risk-med">🟡 Medium (3-5yr)</span>
+                    <span class="risk-badge risk-high">🔴 High (1-2yr)</span>
+                </div>
+            </div>
+            <div class="dash-card">
+                <div class="dash-card-icon">💧</div>
+                <h3>Water Saving Measures</h3>
+                <ul class="tips-list">
+                    <li><span class="tip-icon">🏠</span> Install rooftop rainwater harvesting — saves up to 50,000 liters/year</li>
+                    <li><span class="tip-icon">🔄</span> Greywater recycling for toilets and gardening</li>
+                    <li><span class="tip-icon">💡</span> Use drip irrigation to reduce agricultural water consumption by 40%</li>
+                    <li><span class="tip-icon">🚿</span> Fix leaky taps — a single drip wastes 20,000 liters/year</li>
+                    <li><span class="tip-icon">🌧️</span> Build community percolation pits to recharge groundwater</li>
+                    <li><span class="tip-icon">🪣</span> Use bucket-and-mug bathing instead of showers — saves 100L/day</li>
+                </ul>
+            </div>
+            <div class="dash-card" style="grid-column: span 2;">
+                <div class="dash-card-icon">🌾</div>
+                <h3>Irrigation & Crop Suitability</h3>
+                <p>Based on local water hardness, TDS, and availability — CGWB-sourced agricultural compatibility matrix.</p>
+                <table class="dash-table">
+                    <tr><th>Crop</th><th>Water Need</th><th>Suitability</th><th>Advice</th></tr>
+                    <tr><td>🌾 Wheat</td><td>Moderate</td><td class="${d.hardness < 400 ? 'cell-yes' : 'cell-mod'}">${d.hardness < 400 ? '✅ Suitable' : '⚠️ Marginal'}</td><td>${d.hardness < 400 ? 'Good compatibility with current water parameters' : 'Consider soil amendments and water softening'}</td></tr>
+                    <tr><td>🍚 Rice</td><td>Very High</td><td class="${d.drought < 50 ? 'cell-yes' : 'cell-no'}">${d.drought < 50 ? '✅ Suitable' : '❌ Not Advised'}</td><td>${d.drought < 50 ? 'Adequate water availability for paddy cultivation' : 'High drought risk makes rice cultivation unsustainable'}</td></tr>
+                    <tr><td>🌻 Sunflower</td><td>Low</td><td class="cell-yes">✅ Suitable</td><td>Drought-tolerant crop, ideal for water-stressed regions</td></tr>
+                    <tr><td>🫘 Pulses</td><td>Low-Moderate</td><td class="cell-yes">✅ Suitable</td><td>Excellent nitrogen-fixing properties, low water footprint</td></tr>
+                    <tr><td>🥬 Sugarcane</td><td>Very High</td><td class="${d.drought < 30 ? 'cell-yes' : 'cell-no'}">${d.drought < 30 ? '✅ Feasible' : '❌ Not Advised'}</td><td>${d.drought < 30 ? 'Only viable in water-surplus regions' : 'Extreme water demand incompatible with local conditions'}</td></tr>
+                </table>
+            </div>
+        `;
+        setTimeout(() => { document.querySelectorAll('.gauge-fill').forEach(g => g.style.width = g.style.width); }, 100);
+    }
+
+    function renderLabDash() {
+        const d = cityData;
+        document.getElementById('dashContent').innerHTML = `
+            <div class="dash-card">
+                <div class="dash-card-icon">📝</div>
+                <h3>Submit Water Test Results</h3>
+                <p>Upload laboratory analysis data to the AquaGuard national monitoring network.</p>
+                <form onsubmit="event.preventDefault(); this.querySelector('.form-success').style.display='block';">
+                    <div class="form-group"><label>Sample ID</label><input class="form-input" placeholder="e.g. CGWB-2026-DL-0451" required></div>
+                    <div class="form-group"><label>Collection Location</label><input class="form-input" value="${d.name}" required></div>
+                    <div class="form-group"><label>Hardness (mg/L CaCO3)</label><input class="form-input" type="number" placeholder="e.g. 320" required></div>
+                    <div class="form-group"><label>TDS (mg/L)</label><input class="form-input" type="number" placeholder="e.g. 780" required></div>
+                    <div class="form-group"><label>pH Level</label><input class="form-input" type="number" step="0.1" placeholder="e.g. 7.4" required></div>
+                    <div class="form-group"><label>Fluoride (mg/L)</label><input class="form-input" type="number" step="0.1" placeholder="e.g. 0.8" required></div>
+                    <div class="form-group"><label>Additional Notes</label><textarea class="form-input" rows="2" placeholder="Observations, anomalies, etc."></textarea></div>
+                    <button class="form-btn" type="submit">📤 Submit Results to Network</button>
+                    <div class="form-success">✅ Results submitted to AquaGuard monitoring network!</div>
+                </form>
+            </div>
+            <div class="dash-card">
+                <div class="dash-card-icon">📦</div>
+                <h3>Request Sample Collection</h3>
+                <p>Request CGWB-protocol water sample pickup from a specific location in ${d.name}.</p>
+                <form onsubmit="event.preventDefault(); this.querySelector('.form-success').style.display='block';">
+                    <div class="form-group"><label>Collection Address</label><input class="form-input" placeholder="Full address" required></div>
+                    <div class="form-group"><label>Source Type</label><select class="form-input"><option>Borewell</option><option>Open Well</option><option>River/Canal</option><option>Municipal Tap</option><option>Rainwater Tank</option></select></div>
+                    <div class="form-group"><label>Preferred Date</label><input class="form-input" type="date" required></div>
+                    <div class="form-group"><label>Contact Phone</label><input class="form-input" type="tel" placeholder="+91 XXXXX XXXXX" required></div>
+                    <button class="form-btn" type="submit">📍 Schedule Collection</button>
+                    <div class="form-success">✅ Collection request registered! Our field team will confirm within 24 hours.</div>
+                </form>
+            </div>
+            <div class="dash-card">
+                <div class="dash-card-icon">🤝</div>
+                <h3>Partner With Us</h3>
+                <p>Join the AquaGuard lab network as an accredited testing partner. Gain access to nationwide sample flows and contribute to India's groundwater monitoring infrastructure.</p>
+                <form onsubmit="event.preventDefault(); this.querySelector('.form-success').style.display='block';">
+                    <div class="form-group"><label>Lab / Organization Name</label><input class="form-input" required placeholder="e.g. Kiran Water Testing Labs"></div>
+                    <div class="form-group"><label>NABL Accreditation ID</label><input class="form-input" placeholder="e.g. TC-XXXX"></div>
+                    <div class="form-group"><label>City</label><input class="form-input" value="${d.name}"></div>
+                    <div class="form-group"><label>Contact Email</label><input class="form-input" type="email" required placeholder="lab@example.com"></div>
+                    <div class="form-group"><label>Capabilities</label><select class="form-input" multiple><option>Chemical Analysis</option><option>Microbiological Testing</option><option>Heavy Metals</option><option>Pesticide Residue</option></select></div>
+                    <button class="form-btn" type="submit">🤝 Apply for Partnership</button>
+                    <div class="form-success">✅ Partnership application submitted! Our team will review within 72 hours.</div>
+                </form>
+            </div>
+        `;
+    }
+
+    function renderIndustryDash() {
+        const d = cityData;
+        document.getElementById('dashContent').innerHTML = `
+            <div class="dash-card">
+                <div class="dash-card-icon">🔬</div>
+                <h3>Request Hardness Analysis</h3>
+                <p>Submit a sample for comprehensive groundwater hardness profiling for industrial compliance in ${d.name}.</p>
+                <form onsubmit="event.preventDefault(); this.querySelector('.form-success').style.display='block';">
+                    <div class="form-group"><label>Company Name</label><input class="form-input" required placeholder="e.g. Tata Steel Ltd."></div>
+                    <div class="form-group"><label>Facility Location</label><input class="form-input" value="${d.name}" required></div>
+                    <div class="form-group"><label>Water Source</label><select class="form-input"><option>Industrial Borewell</option><option>Municipal Supply</option><option>River Intake</option><option>Desalinated</option></select></div>
+                    <div class="form-group"><label>Usage Purpose</label><select class="form-input"><option>Cooling Tower</option><option>Boiler Feed</option><option>Process Water</option><option>Employee Consumption</option></select></div>
+                    <div class="form-group"><label>Urgency</label><select class="form-input"><option>Standard (5-7 days)</option><option>Express (48 hours)</option><option>Emergency (24 hours)</option></select></div>
+                    <button class="form-btn" type="submit">🔬 Submit Analysis Request</button>
+                    <div class="form-success">✅ Request logged! Analysis reference number will be emailed shortly.</div>
+                </form>
+            </div>
+            <div class="dash-card">
+                <div class="dash-card-icon">💳</div>
+                <h3>Service Tiers</h3>
+                <p>Select a service plan matching your industrial water monitoring needs.</p>
+                <div class="tier-grid">
+                    <div class="tier-card" onclick="selectTier(this)">
+                        <div class="tier-price">₹999</div>
+                        <div class="tier-name">Basic</div>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem;">1 sample/month<br>Standard report</p>
+                    </div>
+                    <div class="tier-card" onclick="selectTier(this)">
+                        <div class="tier-price">₹4,999</div>
+                        <div class="tier-name">Professional</div>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem;">5 samples/month<br>Detailed + Advisory</p>
+                    </div>
+                    <div class="tier-card" onclick="selectTier(this)">
+                        <div class="tier-price">₹14,999</div>
+                        <div class="tier-name">Enterprise</div>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem;">Unlimited samples<br>24/7 compliance</p>
+                    </div>
+                </div>
+            </div>
+            <div class="dash-card">
+                <div class="dash-card-icon">📋</div>
+                <h3>Current Water Profile — ${d.name}</h3>
+                <p>CGWB-sourced industrial-grade water metrics for your facility planning.</p>
+                <table class="dash-table">
+                    <tr><th>Metric</th><th>Value</th><th>Industrial Limit</th><th>Status</th></tr>
+                    <tr><td>Hardness</td><td>${d.hardness} mg/L</td><td>200 mg/L (Boiler)</td><td class="${d.hardness < 200 ? 'cell-yes' : 'cell-no'}">${d.hardness < 200 ? '✅ OK' : '❌ Exceeds'}</td></tr>
+                    <tr><td>TDS</td><td>${d.tds} mg/L</td><td>2000 mg/L (Cooling)</td><td class="${d.tds < 2000 ? 'cell-yes' : 'cell-no'}">${d.tds < 2000 ? '✅ OK' : '❌ Exceeds'}</td></tr>
+                    <tr><td>pH</td><td>${d.ph}</td><td>6.0 - 9.0</td><td class="cell-yes">✅ OK</td></tr>
+                    <tr><td>Fluoride</td><td>${d.fluoride} mg/L</td><td>2.0 mg/L</td><td class="${parseFloat(d.fluoride) < 2 ? 'cell-yes' : 'cell-no'}">${parseFloat(d.fluoride) < 2 ? '✅ OK' : '❌ Exceeds'}</td></tr>
+                </table>
+                <p style="margin-top:1rem; font-size:0.85rem; color:var(--text-muted);">💡 ${d.insights}</p>
+            </div>
+        `;
+    }
+
+    function selectTier(el) {
+        document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+    </script>
+</body>
+</html>
